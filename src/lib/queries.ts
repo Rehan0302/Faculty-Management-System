@@ -56,7 +56,7 @@ export const coursesQuery = queryOptions({
       .select("*, department:departments(id,name,code)")
       .order("course_code");
     if (error) throw error;
-    return (data ?? []).map((c: any) => ({ ...c, code: c.course_code, name: c.course_name }));
+    return (data ?? []).map((c: any) => ({ ...c, code: c.course_code, name: c.course_name, course_type: "Course", hours_per_week: 0 }));
   },
 });
 
