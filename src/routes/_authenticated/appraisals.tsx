@@ -27,7 +27,7 @@ function AppraisalsPage() {
   const { data: rows = [], isLoading } = useQuery(appraisalsQuery);
   const { data: faculty = [] } = useQuery(facultyQuery);
   const [open, setOpen] = useState(false);
-  const visible = rows.filter((a) => isAdmin || (isHod && a.faculty?.department_id === departmentId) || a.faculty_profile_id === me?.id;
+  const visible = rows.filter((a) => isAdmin || (isHod && a.faculty?.department_id === departmentId) || a.faculty_profile_id === me?.id);
   return (
     <div className="space-y-5">
       <PageHeader title="Appraisals" description="Faculty performance review records." actions={(isAdmin || isHod) ? <Button onClick={() => setOpen(true)}><Plus /> New appraisal</Button> : null} />
