@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_authenticated/reports")({
 });
 
 function ReportsPage() {
-  const { isAdmin, canViewAll, isHod, departmentId } = useMe();
+  const { canViewAll, isHod, departmentId } = useMe();
   const faculty = useQuery(facultyQuery);
   const leaves = useQuery(leaveRequestsQuery);
   const allocations = useQuery(allocationsQuery);
