@@ -73,7 +73,7 @@ function FacultyPage() {
   const pendingCount = faculty.filter((f) => !f.approved).length;
   const approve = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("profiles").update({ approved: true }).eq("id", id);
+      const { error } = await (supabase as any).from("profiles").update({ is_active: true }).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
