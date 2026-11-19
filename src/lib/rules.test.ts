@@ -36,3 +36,17 @@ describe("academic year", () => {
     expect(currentAcademicYear(new Date(2026, 5, 30))).toBe("2025-26");
   });
 });
+
+import { accessState } from "./auth";
+
+describe("account approval", () => {
+  it("keeps a newly registered, unapproved account on the waiting screen", () => {
+    expect(accessState({ profile: { approved: false } as never })).toBe("pending");
+  });
+  it("lets an approved account into the app", () => {
+    expect(accessState({ profile: { approved: true } as never })).toBe("active");
+  });
+  it("treats a missing profile as pending, never as access", () => {
+    expect(accessState({ profile: null })).toBe("pending");
+  });
+});

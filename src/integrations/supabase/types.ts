@@ -387,6 +387,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          approved: boolean
           avatar_url: string | null
           bio: string | null
           created_at: string
@@ -404,6 +405,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          approved?: boolean
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
@@ -421,6 +423,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          approved?: boolean
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
@@ -551,6 +554,7 @@ export type Database = {
         Returns: boolean
       }
       init_leave_balances: { Args: { _year: number }; Returns: number }
+      is_approved: { Args: { _user_id: string }; Returns: boolean }
       is_hod_of: { Args: { _dept: string; _user_id: string }; Returns: boolean }
       review_leave: {
         Args: {

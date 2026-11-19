@@ -3,7 +3,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Download, Loader2, Plus, Search, Trash2, Users } from "lucide-react";
+import { Check, Download, Loader2, Plus, Search, Trash2, Users } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/lib/auth";
 import { departmentsQuery, facultyQuery } from "@/lib/queries";
 import { createFacultyAccount, deleteFacultyAccount } from "@/lib/admin.functions";
@@ -64,10 +65,23 @@ function FacultyPage() {
       (f) =>
         (!s || [f.full_name, f.email, f.employee_code, f.specialization].some((v) => v?.toLowerCase().includes(s))) &&
         (dept === "all" || f.department_id === dept) &&
-        (status === "all" || f.status === status) &&
+        (status === "all" || (status === "pending" ? !f.approved : f.approved && f.status === status)) &&
         (role === "all" || f.user_roles.some((r) => r.role === role)),
     );
   }, [faculty, q, dept, status, role]);
+
+  const pendingCount = faculty.filter((f) => !f.approved).length;
+  const approve = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("profiles").update({ approved: true }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Account approved. Assign their department and role from their profile.");
+      qc.invalidateQueries({ queryKey: ["faculty"] });
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
 
   const del = useMutation({
     mutationFn: (id: string) => deleteFn({ data: { id } }),
@@ -115,6 +129,13 @@ function FacultyPage() {
         }
       />
 
+      {isAdmin && pendingCount > 0 && status !== "pending" ? (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warning/40 bg-warning-soft px-4 py-3 text-sm">
+          <span>{pendingCount} new registration{pendingCount === 1 ? "" : "s"} awaiting your approval.</span>
+          <Button size="sm" variant="outline" onClick={() => setStatus("pending")}>Review</Button>
+        </div>
+      ) : null}
+
       <div className="surface-card">
         <div className="flex flex-col gap-3 border-b p-4 lg:flex-row">
           <div className="relative flex-1">
@@ -140,6 +161,7 @@ function FacultyPage() {
               <SelectTrigger className="lg:w-36"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Any status</SelectItem>
+                <SelectItem value="pending">Pending approval</SelectItem>
                 {Object.entries(FACULTY_STATUS_LABEL).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
               </SelectContent>
             </Select>
@@ -159,7 +181,7 @@ function FacultyPage() {
                 <TableHead className="hidden lg:table-cell">Designation</TableHead>
                 <TableHead>Roles</TableHead>
                 <TableHead className="hidden sm:table-cell">Status</TableHead>
-                {isAdmin ? <TableHead className="w-12" /> : null}
+                {isAdmin ? <TableHead className="w-12"><span className="sr-only">Actions</span></TableHead> : null}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -184,10 +206,19 @@ function FacultyPage() {
                     </div>
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">
-                    <Badge variant={STATUS_VARIANT[f.status]}>{FACULTY_STATUS_LABEL[f.status]}</Badge>
+                    {f.approved ? (
+                      <Badge variant={STATUS_VARIANT[f.status]}>{FACULTY_STATUS_LABEL[f.status]}</Badge>
+                    ) : (
+                      <Badge variant="warning">Pending approval</Badge>
+                    )}
                   </TableCell>
                   {isAdmin ? (
-                    <TableCell>
+                    <TableCell className="whitespace-nowrap text-right">
+                      {!f.approved ? (
+                        <Button size="sm" variant="outline" disabled={approve.isPending} onClick={() => approve.mutate(f.id)}>
+                          <Check /> Approve
+                        </Button>
+                      ) : null}
                       {f.id !== me?.id ? (
                         <Button variant="ghost" size="icon" aria-label="Delete" onClick={() => setToDelete({ id: f.id, name: f.full_name })}>
                           <Trash2 className="text-destructive" />

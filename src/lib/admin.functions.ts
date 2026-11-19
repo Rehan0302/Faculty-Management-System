@@ -46,6 +46,7 @@ export const createFacultyAccount = createServerFn({ method: "POST" })
         employee_code: data.employee_code || null,
         phone: data.phone,
         joining_date: data.joining_date,
+        approved: true,
       })
       .eq("id", id);
     if (pErr) throw new Error(pErr.message);

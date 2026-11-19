@@ -113,3 +113,17 @@ export const appraisalsQuery = queryOptions({
   },
 });
 export type AppraisalRow = Awaited<ReturnType<NonNullable<typeof appraisalsQuery.queryFn>>>[number];
+
+export const profileQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["profile", id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*, department:departments!profiles_department_id_fkey(id, name, code), user_roles(role)")
+        .eq("id", id)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });

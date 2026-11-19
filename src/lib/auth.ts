@@ -49,7 +49,14 @@ export function useMe() {
     isHod: has("hod"),
     canViewAll: has("admin") || has("principal"),
     departmentId: me?.profile?.department_id ?? null,
+    access: accessState(me),
   };
+}
+
+/** "pending" = signed in but not yet approved by an administrator; the database enforces the same rule. */
+export function accessState(me: Pick<Me, "profile"> | null): "signed_out" | "pending" | "active" {
+  if (!me) return "signed_out";
+  return me.profile?.approved ? "active" : "pending";
 }
 
 export function primaryRole(roles: AppRole[]): AppRole {
