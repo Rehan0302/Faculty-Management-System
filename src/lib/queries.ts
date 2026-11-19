@@ -111,7 +111,7 @@ export const leaveRequestsQuery = queryOptions({
     return (data ?? []).map((l: any) => ({
       ...l,
       user_id: l.faculty_profile_id,
-      leave_type: l.leaveType?.code?.toLowerCase() ?? l.leaveType?.name?.toLowerCase() ?? "other",
+      leave_type: ({ CL: "casual", SL: "sick", EL: "earned" } as Record<string, string>)[l.leaveType?.code] ?? "casual",
       days: Number(l.days_requested ?? 0),
       reviewer_comment: l.approver_comment,
       attachment_path: null,
@@ -129,14 +129,22 @@ export const leaveBalancesQuery = queryOptions({
       .select("*, leaveType:leave_types(id,name,code), person:profiles!leave_balances_faculty_profile_id_fkey(id,full_name,department_id)")
       .order("leave_year", { ascending: false });
     if (error) throw error;
-    return (data ?? []).map((b: any) => ({
-      ...b,
-      user_id: b.faculty_profile_id,
-      year: b.leave_year,
-      allotted: Number(b.allotted_days ?? 0),
-      used: Number(b.used_days ?? 0),
-      leave_type: b.leaveType?.code?.toLowerCase() ?? b.leaveType?.name?.toLowerCase() ?? "other",
-    }));
+    const { data: approved, error: leaveError } = await db.from("leave_requests")
+      .select("faculty_profile_id,leave_type_id,days_requested,status");
+    if (leaveError) throw leaveError;
+    return (data ?? []).map((b: any) => {
+      const used = (approved ?? []).filter((l: any) => l.faculty_profile_id === b.faculty_profile_id && l.leave_type_id === b.leave_type_id && l.status === "approved")
+        .reduce((sum: number, l: any) => sum + Number(l.days_requested ?? 0), 0);
+      const code = b.leaveType?.code;
+      return {
+        ...b,
+        user_id: b.faculty_profile_id,
+        year: b.leave_year,
+        allotted: Number(b.allotted_days ?? 0),
+        used,
+        leave_type: ({ CL: "casual", SL: "sick", EL: "earned" } as Record<string, string>)[code] ?? "casual",
+      };
+    });
   },
 });
 
