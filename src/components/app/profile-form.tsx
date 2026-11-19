@@ -36,31 +36,28 @@ export function ProfileForm({ profile, roles }: { profile: Profile; roles: AppRo
       if (!name || name.length < 2) throw new Error("Full name must be at least 2 characters");
       const phone = str(f, "phone");
       if (phone && !/^[+\d][\d\s-]{5,29}$/.test(phone)) throw new Error("Enter a valid phone number");
-      const update: Partial<Profile> = {
-        full_name: name,
-        phone,
-        qualification: str(f, "qualification"),
-        specialization: str(f, "specialization"),
-        bio: str(f, "bio"),
-      };
-      if (isAdmin) {
-        Object.assign(update, {
-          department_id: dept === "none" ? null : dept,
-          designation,
-          status,
-          employee_code: str(f, "employee_code"),
-          joining_date: str(f, "joining_date"),
-        });
-      }
-      const { error } = await supabase.from("profiles").update(update).eq("id", profile.id);
+      const profileUpdate: Record<string, unknown> = { full_name: name, phone };
+      if (isAdmin) Object.assign(profileUpdate, {
+        department_id: dept === "none" ? null : dept,
+        role,
+        is_active: status === "active",
+      });
+      const { error } = await (supabase as any).from("profiles").update(profileUpdate).eq("id", profile.id);
       if (error) throw error;
-      if (isAdmin && role !== primary) {
-        if (!roles.includes(role)) {
-          const { error: e1 } = await supabase.from("user_roles").insert({ user_id: profile.id, role });
-          if (e1) throw e1;
-        }
-        const { error: e2 } = await supabase.from("user_roles").delete().eq("user_id", profile.id).neq("role", role);
-        if (e2) throw e2;
+      if (isAdmin) {
+        const employment = {
+          employee_code: str(f, "employee_code"),
+          designation,
+          specialization: str(f, "specialization"),
+          qualification: str(f, "qualification"),
+          date_of_joining: str(f, "joining_date"),
+        };
+        const { data: existing, error: readError } = await (supabase as any).from("faculty").select("id").eq("profile_id", profile.id).maybeSingle();
+        if (readError) throw readError;
+        const result = existing
+          ? await (supabase as any).from("faculty").update(employment).eq("profile_id", profile.id)
+          : await (supabase as any).from("faculty").insert({ ...employment, profile_id: profile.id });
+        if (result.error) throw result.error;
       }
     },
     onSuccess: () => {
