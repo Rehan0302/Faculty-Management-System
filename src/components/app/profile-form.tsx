@@ -93,12 +93,7 @@ export function ProfileForm({ profile, roles }: { profile: Profile; roles: AppRo
         <Label htmlFor="specialization">Specialisation</Label>
         <Input id="specialization" name="specialization" defaultValue={profile.specialization ?? ""} maxLength={160} />
       </div>
-      <div className="space-y-2 sm:col-span-2">
-        <Label htmlFor="bio">About</Label>
-        <Textarea id="bio" name="bio" defaultValue={profile.bio ?? ""} maxLength={1000} rows={3} />
-      </div>
-
-      {isAdmin ? (
+            {isAdmin ? (
         <>
           <div className="space-y-2">
             <Label>Department</Label>
