@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Access rules
+
+- Staff read access is scoped through the `can_view_*` database helpers (profile, department, course, allocation, avatar); never add `using (true)` read rules, because any new signup would see everyone's data.

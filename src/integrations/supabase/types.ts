@@ -534,6 +534,14 @@ export type Database = {
         Returns: string
       }
       can_view_all: { Args: { _user_id: string }; Returns: boolean }
+      can_view_allocation: {
+        Args: { _allocation_id: string }
+        Returns: boolean
+      }
+      can_view_avatar: { Args: { _name: string }; Returns: boolean }
+      can_view_course: { Args: { _course: string }; Returns: boolean }
+      can_view_department: { Args: { _dept: string }; Returns: boolean }
+      can_view_profile: { Args: { _target: string }; Returns: boolean }
       cancel_leave: { Args: { _id: string }; Returns: undefined }
       has_role: {
         Args: {
