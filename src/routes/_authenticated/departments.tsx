@@ -153,15 +153,18 @@ function DeptDialog({
         name: String(f.get("name")).trim(),
         code: String(f.get("code")).trim().toUpperCase(),
         description: String(f.get("description") ?? "").trim() || null,
-        hod_id: hod === "none" ? null : hod,
       };
       if (!row.name || !row.code) throw new Error("Name and code are required");
+      const db = supabase as any;
       const { data, error } = dept
-        ? await supabase.from("departments").update(row).eq("id", dept.id).select("id").single()
-        : await supabase.from("departments").insert(row).select("id").single();
+        ? await db.from("departments").update(row).eq("id", dept.id).select("id").single()
+        : await db.from("departments").insert(row).select("id").single();
       if (error) throw error;
       // The head of department belongs to the department they lead.
-      if (row.hod_id) await supabase.from("profiles").update({ department_id: data.id }).eq("id", row.hod_id);
+      if (hod !== "none") {
+        const { error: headError } = await (supabase as any).from("profiles").update({ department_id: data.id }).eq("id", hod);
+        if (headError) throw headError;
+      }
     },
     onSuccess: () => {
       toast.success(dept ? "Department updated" : "Department created");
