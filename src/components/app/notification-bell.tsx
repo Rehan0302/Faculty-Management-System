@@ -21,7 +21,7 @@ export function useNotifications(limit = 50) {
         .order("created_at", { ascending: false })
         .limit(limit);
       if (error) throw error;
-      return data;
+      return (data ?? []).map((n: any) => ({ ...n, body: n.message, read: !!n.read_at }));
     },
   });
 }
@@ -35,7 +35,7 @@ export function useNotificationsRealtime() {
       .channel(`notifications-${me.id}-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${me.id}` },
+        { event: "*", schema: "public", table: "notifications", filter: `recipient_profile_id=eq.${me.id}` },
         () => qc.invalidateQueries({ queryKey: ["notifications"] }),
       )
       .subscribe();
@@ -46,7 +46,7 @@ export function useNotificationsRealtime() {
 }
 
 export async function markAllRead(userId: string) {
-  await supabase.from("notifications").update({ read: true }).eq("user_id", userId).eq("read", false);
+  await (supabase as any).from("notifications").update({ read_at: new Date().toISOString() }).eq("recipient_profile_id", userId).is("read_at", null);
 }
 
 export function NotificationBell() {
@@ -61,7 +61,7 @@ export function NotificationBell() {
       const { count } = await supabase
         .from("notifications")
         .select("id", { count: "exact", head: true })
-        .eq("read", false);
+        .is("read_at", null);
       return count ?? 0;
     },
   });
