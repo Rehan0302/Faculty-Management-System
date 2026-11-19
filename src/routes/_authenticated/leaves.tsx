@@ -3,13 +3,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { toast } from "sonner";
-import { CalendarDays, Loader2, Paperclip, Plus, X } from "lucide-react";
+import { CalendarDays, Loader2, Plus, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/lib/auth";
 import { leaveBalancesQuery, leaveRequestsQuery } from "@/lib/queries";
 import { LEAVE_LABEL, LEAVE_STATUS_VARIANT, LEAVE_TYPES, errorMessage, type LeaveType } from "@/lib/constants";
 import { availableDays, leaveDays } from "@/lib/leave";
-import { openAttachment } from "@/lib/files";
 import { EmptyState, LoadingRows, PageHeader, Panel } from "@/components/app/page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -133,11 +132,6 @@ function LeavesPage() {
                     </TableCell>
                     <TableCell className="pr-5">
                       <div className="flex justify-end gap-1">
-                        {l.attachment_path ? (
-                          <Button variant="ghost" size="icon" aria-label="Open attachment" onClick={() => openAttachment(l.attachment_path!)}>
-                            <Paperclip />
-                          </Button>
-                        ) : null}
                         {l.status === "pending" ? (
                           <Button variant="ghost" size="icon" aria-label="Cancel request" onClick={() => cancel.mutate(l.id)}>
                             <X className="text-destructive" />
@@ -164,27 +158,18 @@ function ApplyDialog({ onClose }: { onClose: () => void }) {
   const [type, setType] = useState<LeaveType>("casual");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
-  const [file, setFile] = useState<File | null>(null);
+
   const days = leaveDays(start, end);
 
   const apply = useMutation({
     mutationFn: async (reason: string) => {
       if (!me) throw new Error("Not signed in");
       if (!days) throw new Error("Choose a valid date range");
-      let attachment: string | null = null;
-      if (file) {
-        if (file.size > 10 * 1024 * 1024) throw new Error("Attachment must be under 10 MB");
-        const path = `${me.id}/${Date.now()}-${file.name.replace(/[^\w.-]+/g, "_")}`;
-        const { error } = await supabase.storage.from("documents").upload(path, file);
-        if (error) throw error;
-        attachment = path;
-      }
       const { error } = await supabase.rpc("apply_leave", {
         _type: type,
         _start: start,
         _end: end,
         _reason: reason,
-        ...(attachment ? { _attachment: attachment } : {}),
       });
       if (error) throw error;
     },
@@ -231,10 +216,6 @@ function ApplyDialog({ onClose }: { onClose: () => void }) {
           <div className="space-y-2">
             <Label htmlFor="reason">Reason</Label>
             <Textarea id="reason" name="reason" required minLength={3} maxLength={1000} />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="file">Supporting document (optional)</Label>
-            <Input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
