@@ -105,7 +105,7 @@ export const leaveRequestsQuery = queryOptions({
   queryKey: ["leave-requests"],
   queryFn: async () => {
     const { data, error } = await db.from("leave_requests")
-      .select("*, leaveType:leave_types(id,name,code), applicant:profiles!leave_requests_faculty_profile_id_fkey(id,full_name), reviewer:profiles!leave_requests_approver_profile_id_fkey(id,full_name), department:departments(id,name,code)")
+      .select("*, leaveType:leave_types(id,name,code), applicant:profiles!leave_requests_faculty_profile_id_fkey(id,full_name,department_id,department:departments(id,name,code)), reviewer:profiles!leave_requests_approver_profile_id_fkey(id,full_name)")
       .order("created_at", { ascending: false }).limit(1000);
     if (error) throw error;
     return (data ?? []).map((l: any) => ({
@@ -116,6 +116,7 @@ export const leaveRequestsQuery = queryOptions({
       reviewer_comment: l.approver_comment,
       attachment_path: null,
       applicant: l.applicant ? { ...l.applicant, avatar_url: null } : null,
+      department: l.applicant?.department ?? null,
       reviewer: l.reviewer,
     }));
   },
