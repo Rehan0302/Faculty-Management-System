@@ -21,11 +21,8 @@ export const createFacultyAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: z.input<typeof createSchema>) => createSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const { data: isAdmin, error: roleErr } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (roleErr || !isAdmin) throw new Error("Only administrators can manage accounts");
+    const { data: adminProfile, error: roleErr } = await context.supabase.from("profiles").select("role").eq("id", context.userId).single();
+    if (roleErr || adminProfile?.role !== "admin") throw new Error("Only administrators can manage accounts");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
       email: data.email,
@@ -39,22 +36,20 @@ export const createFacultyAccount = createServerFn({ method: "POST" })
     // Run follow-up writes as the admin (RLS + audit log record who did it).
     const { error: pErr } = await context.supabase
       .from("profiles")
-      .update({
-        full_name: data.full_name,
-        department_id: data.department_id,
-        designation: data.designation,
-        employee_code: data.employee_code || null,
-        phone: data.phone,
-        joining_date: data.joining_date,
-        approved: true,
-      })
+      .update({ full_name: data.full_name, department_id: data.department_id, phone: data.phone, role: data.role, is_active: true })
       .eq("id", id);
+    if (!pErr) {
+      const { error: facultyErr } = await context.supabase.from("faculty").insert({
+        profile_id: id,
+        employee_code: data.employee_code || null,
+        designation: data.designation,
+        date_of_joining: data.joining_date,
+      });
+      if (facultyErr) throw new Error(facultyErr.message);
+    }
     if (pErr) throw new Error(pErr.message);
 
-    if (data.role !== "faculty") {
-      const { error: rErr } = await context.supabase.from("user_roles").insert({ user_id: id, role: data.role });
-      if (rErr) throw new Error(rErr.message);
-    }
+
     return { id };
   });
 
