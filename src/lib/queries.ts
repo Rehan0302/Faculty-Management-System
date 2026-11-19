@@ -1,29 +1,45 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-/** Shared reads. Every query runs as the signed-in user, so row-level security decides what comes back. */
+// Compatibility read layer: adapt the live Supabase schema to the legacy UI row shapes.
+// The database is the source of truth; missing legacy fields are deliberately normalized.
+const db = supabase as any;
 
 export const departmentsQuery = queryOptions({
   queryKey: ["departments"],
   queryFn: async () => {
-    const { data, error } = await supabase
-      .from("departments")
-      .select("*, hod:profiles!departments_hod_id_fkey(id, full_name, avatar_url)")
-      .order("name");
+    const { data, error } = await db.from("departments").select("*").order("name");
     if (error) throw error;
-    return data;
+    return (data ?? []).map((d: any) => ({ ...d, hod_id: null, hod: null }));
   },
 });
 
 export const facultyQuery = queryOptions({
   queryKey: ["faculty"],
   queryFn: async () => {
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("*, department:departments!profiles_department_id_fkey(id, name, code), user_roles(role)")
+    const { data, error } = await db.from("profiles")
+      .select("*, department:departments(id,name,code), employment:faculty(id,employee_code,designation,specialization,qualification,date_of_joining)")
       .order("full_name");
     if (error) throw error;
-    return data;
+    return (data ?? []).map((p: any) => {
+      const emp = p.employment ?? {};
+      const role = p.role ?? "faculty";
+      return {
+        ...p,
+        ...emp,
+        employment: undefined,
+        employee_code: emp.employee_code ?? null,
+        designation: emp.designation ?? null,
+        specialization: emp.specialization ?? null,
+        qualification: emp.qualification ?? null,
+        joining_date: emp.date_of_joining ?? null,
+        date_of_joining: emp.date_of_joining ?? null,
+        avatar_url: null,
+        approved: p.is_active === true,
+        status: p.is_active === true ? "active" : "inactive",
+        user_roles: [{ role }],
+      };
+    });
   },
 });
 export type FacultyRow = Awaited<ReturnType<NonNullable<typeof facultyQuery.queryFn>>>[number];
@@ -31,26 +47,29 @@ export type FacultyRow = Awaited<ReturnType<NonNullable<typeof facultyQuery.quer
 export const coursesQuery = queryOptions({
   queryKey: ["courses"],
   queryFn: async () => {
-    const { data, error } = await supabase
-      .from("courses")
-      .select("*, department:departments(id, name, code)")
-      .order("code");
+    const { data, error } = await db.from("courses")
+      .select("*, department:departments(id,name,code)")
+      .order("course_code");
     if (error) throw error;
-    return data;
+    return (data ?? []).map((c: any) => ({ ...c, code: c.course_code, name: c.course_name }));
   },
 });
 
 export const allocationsQuery = queryOptions({
   queryKey: ["allocations"],
   queryFn: async () => {
-    const { data, error } = await supabase
-      .from("course_allocations")
-      .select(
-        "*, course:courses(id, code, name, department_id, credits, course_type), faculty:profiles!course_allocations_faculty_id_fkey(id, full_name, department_id, avatar_url)",
-      )
-      .order("created_at", { ascending: false });
+    const { data, error } = await db.from("workload_assignments")
+      .select("*, course:courses(id,course_code,course_name,department_id,credits), faculty:profiles!workload_assignments_faculty_profile_id_fkey(id,full_name,department_id)")
+      .order("academic_year", { ascending: false });
     if (error) throw error;
-    return data;
+    return (data ?? []).map((a: any) => ({
+      ...a,
+      faculty_id: a.faculty_profile_id,
+      section: a.assignment_type ?? "",
+      hours_per_week: Number(a.weekly_hours ?? 0),
+      course: a.course ? { ...a.course, code: a.course.course_code, name: a.course.course_name } : null,
+      faculty: a.faculty ? { ...a.faculty, avatar_url: null } : null,
+    }));
   },
 });
 export type AllocationRow = Awaited<ReturnType<NonNullable<typeof allocationsQuery.queryFn>>>[number];
@@ -58,15 +77,21 @@ export type AllocationRow = Awaited<ReturnType<NonNullable<typeof allocationsQue
 export const slotsQuery = queryOptions({
   queryKey: ["timetable"],
   queryFn: async () => {
-    const { data, error } = await supabase
-      .from("timetable_slots")
-      .select(
-        "*, allocation:course_allocations(id, section, academic_year, faculty_id, course:courses(code, name, department_id), faculty:profiles!course_allocations_faculty_id_fkey(id, full_name))",
-      )
-      .order("day_of_week")
-      .order("start_time");
+    const { data, error } = await db.from("timetable_entries")
+      .select("*, course:courses(id,course_code,course_name,department_id), faculty:profiles!timetable_entries_faculty_profile_id_fkey(id,full_name)")
+      .order("day_of_week").order("start_time");
     if (error) throw error;
-    return data;
+    return (data ?? []).map((s: any) => ({
+      ...s,
+      allocation: {
+        id: s.id,
+        section: "",
+        academic_year: s.academic_year,
+        faculty_id: s.faculty_profile_id,
+        course: s.course ? { ...s.course, code: s.course.course_code, name: s.course.course_name } : null,
+        faculty: s.faculty,
+      },
+    }));
   },
 });
 export type SlotRow = Awaited<ReturnType<NonNullable<typeof slotsQuery.queryFn>>>[number];
@@ -74,15 +99,20 @@ export type SlotRow = Awaited<ReturnType<NonNullable<typeof slotsQuery.queryFn>>
 export const leaveRequestsQuery = queryOptions({
   queryKey: ["leave-requests"],
   queryFn: async () => {
-    const { data, error } = await supabase
-      .from("leave_requests")
-      .select(
-        "*, applicant:profiles!leave_requests_user_id_fkey(id, full_name, avatar_url, designation), reviewer:profiles!leave_requests_reviewer_id_fkey(id, full_name), department:departments(id, name, code)",
-      )
-      .order("created_at", { ascending: false })
-      .limit(1000);
+    const { data, error } = await db.from("leave_requests")
+      .select("*, leaveType:leave_types(id,name,code), applicant:profiles!leave_requests_faculty_profile_id_fkey(id,full_name), reviewer:profiles!leave_requests_approver_profile_id_fkey(id,full_name), department:departments(id,name,code)")
+      .order("created_at", { ascending: false }).limit(1000);
     if (error) throw error;
-    return data;
+    return (data ?? []).map((l: any) => ({
+      ...l,
+      user_id: l.faculty_profile_id,
+      leave_type: l.leaveType?.code?.toLowerCase() ?? l.leaveType?.name?.toLowerCase() ?? "other",
+      days: Number(l.days_requested ?? 0),
+      reviewer_comment: l.approver_comment,
+      attachment_path: null,
+      applicant: l.applicant ? { ...l.applicant, avatar_url: null } : null,
+      reviewer: l.reviewer,
+    }));
   },
 });
 export type LeaveRow = Awaited<ReturnType<NonNullable<typeof leaveRequestsQuery.queryFn>>>[number];
@@ -90,26 +120,29 @@ export type LeaveRow = Awaited<ReturnType<NonNullable<typeof leaveRequestsQuery.
 export const leaveBalancesQuery = queryOptions({
   queryKey: ["leave-balances"],
   queryFn: async () => {
-    const { data, error } = await supabase
-      .from("leave_balances")
-      .select("*, person:profiles(id, full_name, department_id)")
-      .order("year", { ascending: false });
+    const { data, error } = await db.from("leave_balances")
+      .select("*, leaveType:leave_types(id,name,code), person:profiles!leave_balances_faculty_profile_id_fkey(id,full_name,department_id)")
+      .order("leave_year", { ascending: false });
     if (error) throw error;
-    return data;
+    return (data ?? []).map((b: any) => ({
+      ...b,
+      user_id: b.faculty_profile_id,
+      year: b.leave_year,
+      allotted: Number(b.allotted_days ?? 0),
+      used: Number(b.used_days ?? 0),
+      leave_type: b.leaveType?.code?.toLowerCase() ?? b.leaveType?.name?.toLowerCase() ?? "other",
+    }));
   },
 });
 
 export const appraisalsQuery = queryOptions({
   queryKey: ["appraisals"],
   queryFn: async () => {
-    const { data, error } = await supabase
-      .from("appraisals")
-      .select(
-        "*, faculty:profiles!appraisals_faculty_id_fkey(id, full_name, avatar_url, department_id, designation), reviewer:profiles!appraisals_reviewer_id_fkey(id, full_name)",
-      )
-      .order("academic_year", { ascending: false });
+    const { data, error } = await db.from("appraisals")
+      .select("*, faculty:profiles!appraisals_faculty_profile_id_fkey(id,full_name,department_id), reviewer:profiles!appraisals_reviewer_profile_id_fkey(id,full_name)")
+      .order("appraisal_period", { ascending: false });
     if (error) throw error;
-    return data;
+    return (data ?? []).map((a: any) => ({ ...a, faculty_id: a.faculty_profile_id, academic_year: a.appraisal_period }));
   },
 });
 export type AppraisalRow = Awaited<ReturnType<NonNullable<typeof appraisalsQuery.queryFn>>>[number];
@@ -118,12 +151,25 @@ export const profileQuery = (id: string) =>
   queryOptions({
     queryKey: ["profile", id],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("*, department:departments!profiles_department_id_fkey(id, name, code), user_roles(role)")
-        .eq("id", id)
-        .maybeSingle();
+      const { data, error } = await db.from("profiles")
+        .select("*, department:departments(id,name,code), employment:faculty(id,employee_code,designation,specialization,qualification,date_of_joining)")
+        .eq("id", id).maybeSingle();
       if (error) throw error;
-      return data;
+      if (!data) return null;
+      const emp = data.employment ?? {};
+      return {
+        ...data,
+        ...emp,
+        employment: undefined,
+        employee_code: emp.employee_code ?? null,
+        designation: emp.designation ?? null,
+        specialization: emp.specialization ?? null,
+        qualification: emp.qualification ?? null,
+        joining_date: emp.date_of_joining ?? null,
+        avatar_url: null,
+        approved: data.is_active === true,
+        status: data.is_active === true ? "active" : "inactive",
+        user_roles: [{ role: data.role ?? "faculty" }],
+      };
     },
   });
