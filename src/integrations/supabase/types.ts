@@ -16,61 +16,49 @@ export type Database = {
     Tables: {
       appraisals: {
         Row: {
-          academic_year: string
-          created_at: string
-          faculty_id: string
+          appraisal_period: string
+          comments: string | null
+          faculty_profile_id: string | null
           id: string
-          overall_score: number | null
-          remarks: string | null
-          research_score: number
-          reviewer_id: string | null
-          self_assessment: string | null
-          service_score: number
-          status: Database["public"]["Enums"]["appraisal_status"]
-          teaching_score: number
-          updated_at: string
+          improvement_areas: string | null
+          reviewer_profile_id: string | null
+          score: number | null
+          status: string | null
+          strengths: string | null
         }
         Insert: {
-          academic_year: string
-          created_at?: string
-          faculty_id: string
+          appraisal_period: string
+          comments?: string | null
+          faculty_profile_id?: string | null
           id?: string
-          overall_score?: number | null
-          remarks?: string | null
-          research_score?: number
-          reviewer_id?: string | null
-          self_assessment?: string | null
-          service_score?: number
-          status?: Database["public"]["Enums"]["appraisal_status"]
-          teaching_score?: number
-          updated_at?: string
+          improvement_areas?: string | null
+          reviewer_profile_id?: string | null
+          score?: number | null
+          status?: string | null
+          strengths?: string | null
         }
         Update: {
-          academic_year?: string
-          created_at?: string
-          faculty_id?: string
+          appraisal_period?: string
+          comments?: string | null
+          faculty_profile_id?: string | null
           id?: string
-          overall_score?: number | null
-          remarks?: string | null
-          research_score?: number
-          reviewer_id?: string | null
-          self_assessment?: string | null
-          service_score?: number
-          status?: Database["public"]["Enums"]["appraisal_status"]
-          teaching_score?: number
-          updated_at?: string
+          improvement_areas?: string | null
+          reviewer_profile_id?: string | null
+          score?: number | null
+          status?: string | null
+          strengths?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "appraisals_faculty_id_fkey"
-            columns: ["faculty_id"]
+            foreignKeyName: "appraisals_faculty_profile_id_fkey"
+            columns: ["faculty_profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "appraisals_reviewer_id_fkey"
-            columns: ["reviewer_id"]
+            foreignKeyName: "appraisals_reviewer_profile_id_fkey"
+            columns: ["reviewer_profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -80,80 +68,35 @@ export type Database = {
       audit_logs: {
         Row: {
           action: string
-          actor_id: string | null
-          created_at: string
+          actor_profile_id: string | null
+          created_at: string | null
           details: Json | null
-          entity: string
-          entity_id: string | null
           id: string
+          record_id: string | null
+          table_name: string
         }
         Insert: {
           action: string
-          actor_id?: string | null
-          created_at?: string
+          actor_profile_id?: string | null
+          created_at?: string | null
           details?: Json | null
-          entity: string
-          entity_id?: string | null
           id?: string
+          record_id?: string | null
+          table_name: string
         }
         Update: {
           action?: string
-          actor_id?: string | null
-          created_at?: string
+          actor_profile_id?: string | null
+          created_at?: string | null
           details?: Json | null
-          entity?: string
-          entity_id?: string | null
           id?: string
+          record_id?: string | null
+          table_name?: string
         }
         Relationships: [
           {
-            foreignKeyName: "audit_logs_actor_id_fkey"
-            columns: ["actor_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      course_allocations: {
-        Row: {
-          academic_year: string
-          course_id: string
-          created_at: string
-          faculty_id: string
-          hours_per_week: number
-          id: string
-          section: string
-        }
-        Insert: {
-          academic_year: string
-          course_id: string
-          created_at?: string
-          faculty_id: string
-          hours_per_week?: number
-          id?: string
-          section?: string
-        }
-        Update: {
-          academic_year?: string
-          course_id?: string
-          created_at?: string
-          faculty_id?: string
-          hours_per_week?: number
-          id?: string
-          section?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "course_allocations_course_id_fkey"
-            columns: ["course_id"]
-            isOneToOne: false
-            referencedRelation: "courses"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "course_allocations_faculty_id_fkey"
-            columns: ["faculty_id"]
+            foreignKeyName: "audit_logs_actor_profile_id_fkey"
+            columns: ["actor_profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -162,37 +105,37 @@ export type Database = {
       }
       courses: {
         Row: {
-          code: string
-          course_type: string
-          created_at: string
-          credits: number
+          academic_year: string | null
+          course_code: string
+          course_name: string
+          credits: number | null
           department_id: string | null
-          hours_per_week: number
+          description: string | null
           id: string
-          name: string
-          semester: number
+          is_active: boolean | null
+          semester: number | null
         }
         Insert: {
-          code: string
-          course_type?: string
-          created_at?: string
-          credits?: number
+          academic_year?: string | null
+          course_code: string
+          course_name: string
+          credits?: number | null
           department_id?: string | null
-          hours_per_week?: number
+          description?: string | null
           id?: string
-          name: string
-          semester?: number
+          is_active?: boolean | null
+          semester?: number | null
         }
         Update: {
-          code?: string
-          course_type?: string
-          created_at?: string
-          credits?: number
+          academic_year?: string | null
+          course_code?: string
+          course_name?: string
+          credits?: number | null
           department_id?: string | null
-          hours_per_week?: number
+          description?: string | null
           id?: string
-          name?: string
-          semester?: number
+          is_active?: boolean | null
+          semester?: number | null
         }
         Relationships: [
           {
@@ -207,33 +150,63 @@ export type Database = {
       departments: {
         Row: {
           code: string
-          created_at: string
+          created_at: string | null
           description: string | null
-          hod_id: string | null
           id: string
           name: string
         }
         Insert: {
           code: string
-          created_at?: string
+          created_at?: string | null
           description?: string | null
-          hod_id?: string | null
           id?: string
           name: string
         }
         Update: {
           code?: string
-          created_at?: string
+          created_at?: string | null
           description?: string | null
-          hod_id?: string | null
           id?: string
           name?: string
         }
+        Relationships: []
+      }
+      faculty: {
+        Row: {
+          created_at: string | null
+          date_of_joining: string | null
+          designation: string | null
+          employee_code: string | null
+          id: string
+          profile_id: string | null
+          qualification: string | null
+          specialization: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          date_of_joining?: string | null
+          designation?: string | null
+          employee_code?: string | null
+          id?: string
+          profile_id?: string | null
+          qualification?: string | null
+          specialization?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          date_of_joining?: string | null
+          designation?: string | null
+          employee_code?: string | null
+          id?: string
+          profile_id?: string | null
+          qualification?: string | null
+          specialization?: string | null
+        }
         Relationships: [
           {
-            foreignKeyName: "departments_hod_id_fkey"
-            columns: ["hod_id"]
-            isOneToOne: false
+            foreignKeyName: "faculty_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -241,144 +214,172 @@ export type Database = {
       }
       leave_balances: {
         Row: {
-          allotted: number
+          allotted_days: number
+          faculty_profile_id: string | null
           id: string
-          leave_type: Database["public"]["Enums"]["leave_type"]
-          used: number
-          user_id: string
-          year: number
+          leave_type_id: string | null
+          leave_year: number
         }
         Insert: {
-          allotted?: number
+          allotted_days?: number
+          faculty_profile_id?: string | null
           id?: string
-          leave_type: Database["public"]["Enums"]["leave_type"]
-          used?: number
-          user_id: string
-          year: number
+          leave_type_id?: string | null
+          leave_year: number
         }
         Update: {
-          allotted?: number
+          allotted_days?: number
+          faculty_profile_id?: string | null
           id?: string
-          leave_type?: Database["public"]["Enums"]["leave_type"]
-          used?: number
-          user_id?: string
-          year?: number
+          leave_type_id?: string | null
+          leave_year?: number
         }
         Relationships: [
           {
-            foreignKeyName: "leave_balances_user_id_fkey"
-            columns: ["user_id"]
+            foreignKeyName: "leave_balances_faculty_profile_id_fkey"
+            columns: ["faculty_profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leave_balances_leave_type_id_fkey"
+            columns: ["leave_type_id"]
+            isOneToOne: false
+            referencedRelation: "leave_types"
             referencedColumns: ["id"]
           },
         ]
       }
       leave_requests: {
         Row: {
-          attachment_path: string | null
-          created_at: string
-          days: number
-          department_id: string | null
+          approver_comment: string | null
+          approver_profile_id: string | null
+          created_at: string | null
+          days_requested: number
           end_date: string
+          faculty_profile_id: string | null
           id: string
-          leave_type: Database["public"]["Enums"]["leave_type"]
+          leave_type_id: string | null
           reason: string
           reviewed_at: string | null
-          reviewer_comment: string | null
-          reviewer_id: string | null
           start_date: string
-          status: Database["public"]["Enums"]["leave_status"]
-          user_id: string
+          status: string | null
         }
         Insert: {
-          attachment_path?: string | null
-          created_at?: string
-          days: number
-          department_id?: string | null
+          approver_comment?: string | null
+          approver_profile_id?: string | null
+          created_at?: string | null
+          days_requested: number
           end_date: string
+          faculty_profile_id?: string | null
           id?: string
-          leave_type: Database["public"]["Enums"]["leave_type"]
+          leave_type_id?: string | null
           reason: string
           reviewed_at?: string | null
-          reviewer_comment?: string | null
-          reviewer_id?: string | null
           start_date: string
-          status?: Database["public"]["Enums"]["leave_status"]
-          user_id: string
+          status?: string | null
         }
         Update: {
-          attachment_path?: string | null
-          created_at?: string
-          days?: number
-          department_id?: string | null
+          approver_comment?: string | null
+          approver_profile_id?: string | null
+          created_at?: string | null
+          days_requested?: number
           end_date?: string
+          faculty_profile_id?: string | null
           id?: string
-          leave_type?: Database["public"]["Enums"]["leave_type"]
+          leave_type_id?: string | null
           reason?: string
           reviewed_at?: string | null
-          reviewer_comment?: string | null
-          reviewer_id?: string | null
           start_date?: string
-          status?: Database["public"]["Enums"]["leave_status"]
-          user_id?: string
+          status?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "leave_requests_department_id_fkey"
-            columns: ["department_id"]
-            isOneToOne: false
-            referencedRelation: "departments"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "leave_requests_reviewer_id_fkey"
-            columns: ["reviewer_id"]
+            foreignKeyName: "leave_requests_approver_profile_id_fkey"
+            columns: ["approver_profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "leave_requests_user_id_fkey"
-            columns: ["user_id"]
+            foreignKeyName: "leave_requests_faculty_profile_id_fkey"
+            columns: ["faculty_profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leave_requests_leave_type_id_fkey"
+            columns: ["leave_type_id"]
+            isOneToOne: false
+            referencedRelation: "leave_types"
             referencedColumns: ["id"]
           },
         ]
       }
-      notifications: {
+      leave_types: {
         Row: {
-          body: string | null
-          created_at: string
+          annual_allowance: number
+          code: string
+          description: string | null
           id: string
-          link: string | null
-          read: boolean
-          title: string
-          user_id: string
+          is_active: boolean | null
+          name: string
         }
         Insert: {
-          body?: string | null
-          created_at?: string
+          annual_allowance?: number
+          code: string
+          description?: string | null
           id?: string
-          link?: string | null
-          read?: boolean
-          title: string
-          user_id: string
+          is_active?: boolean | null
+          name: string
         }
         Update: {
-          body?: string | null
-          created_at?: string
+          annual_allowance?: number
+          code?: string
+          description?: string | null
           id?: string
-          link?: string | null
-          read?: boolean
+          is_active?: boolean | null
+          name?: string
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          created_at: string | null
+          id: string
+          message: string
+          notification_type: string | null
+          read_at: string | null
+          recipient_profile_id: string | null
+          related_record_id: string | null
+          title: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          message: string
+          notification_type?: string | null
+          read_at?: string | null
+          recipient_profile_id?: string | null
+          related_record_id?: string | null
+          title: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          message?: string
+          notification_type?: string | null
+          read_at?: string | null
+          recipient_profile_id?: string | null
+          related_record_id?: string | null
           title?: string
-          user_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: "notifications_user_id_fkey"
-            columns: ["user_id"]
+            foreignKeyName: "notifications_recipient_profile_id_fkey"
+            columns: ["recipient_profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -387,58 +388,34 @@ export type Database = {
       }
       profiles: {
         Row: {
-          approved: boolean
-          avatar_url: string | null
-          bio: string | null
-          created_at: string
+          created_at: string | null
           department_id: string | null
-          designation: string | null
           email: string
-          employee_code: string | null
           full_name: string
           id: string
-          joining_date: string | null
+          is_active: boolean | null
           phone: string | null
-          qualification: string | null
-          specialization: string | null
-          status: Database["public"]["Enums"]["faculty_status"]
-          updated_at: string
+          role: string
         }
         Insert: {
-          approved?: boolean
-          avatar_url?: string | null
-          bio?: string | null
-          created_at?: string
+          created_at?: string | null
           department_id?: string | null
-          designation?: string | null
-          email?: string
-          employee_code?: string | null
+          email: string
           full_name?: string
           id: string
-          joining_date?: string | null
+          is_active?: boolean | null
           phone?: string | null
-          qualification?: string | null
-          specialization?: string | null
-          status?: Database["public"]["Enums"]["faculty_status"]
-          updated_at?: string
+          role?: string
         }
         Update: {
-          approved?: boolean
-          avatar_url?: string | null
-          bio?: string | null
-          created_at?: string
+          created_at?: string | null
           department_id?: string | null
-          designation?: string | null
           email?: string
-          employee_code?: string | null
           full_name?: string
           id?: string
-          joining_date?: string | null
+          is_active?: boolean | null
           phone?: string | null
-          qualification?: string | null
-          specialization?: string | null
-          status?: Database["public"]["Enums"]["faculty_status"]
-          updated_at?: string
+          role?: string
         }
         Relationships: [
           {
@@ -450,67 +427,99 @@ export type Database = {
           },
         ]
       }
-      timetable_slots: {
+      timetable_entries: {
         Row: {
-          allocation_id: string
-          created_at: string
+          academic_year: string | null
+          course_id: string | null
           day_of_week: number
           end_time: string
+          faculty_profile_id: string | null
           id: string
           room: string | null
+          semester: number | null
           start_time: string
         }
         Insert: {
-          allocation_id: string
-          created_at?: string
+          academic_year?: string | null
+          course_id?: string | null
           day_of_week: number
           end_time: string
+          faculty_profile_id?: string | null
           id?: string
           room?: string | null
+          semester?: number | null
           start_time: string
         }
         Update: {
-          allocation_id?: string
-          created_at?: string
+          academic_year?: string | null
+          course_id?: string | null
           day_of_week?: number
           end_time?: string
+          faculty_profile_id?: string | null
           id?: string
           room?: string | null
+          semester?: number | null
           start_time?: string
         }
         Relationships: [
           {
-            foreignKeyName: "timetable_slots_allocation_id_fkey"
-            columns: ["allocation_id"]
+            foreignKeyName: "timetable_entries_course_id_fkey"
+            columns: ["course_id"]
             isOneToOne: false
-            referencedRelation: "course_allocations"
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "timetable_entries_faculty_profile_id_fkey"
+            columns: ["faculty_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
       }
-      user_roles: {
+      workload_assignments: {
         Row: {
-          created_at: string
+          academic_year: string
+          assignment_type: string | null
+          course_id: string | null
+          faculty_profile_id: string | null
           id: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
+          notes: string | null
+          semester: number | null
+          weekly_hours: number
         }
         Insert: {
-          created_at?: string
+          academic_year: string
+          assignment_type?: string | null
+          course_id?: string | null
+          faculty_profile_id?: string | null
           id?: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
+          notes?: string | null
+          semester?: number | null
+          weekly_hours?: number
         }
         Update: {
-          created_at?: string
+          academic_year?: string
+          assignment_type?: string | null
+          course_id?: string | null
+          faculty_profile_id?: string | null
           id?: string
-          role?: Database["public"]["Enums"]["app_role"]
-          user_id?: string
+          notes?: string | null
+          semester?: number | null
+          weekly_hours?: number
         }
         Relationships: [
           {
-            foreignKeyName: "user_roles_user_id_fkey"
-            columns: ["user_id"]
+            foreignKeyName: "workload_assignments_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workload_assignments_faculty_profile_id_fkey"
+            columns: ["faculty_profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -522,60 +531,30 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      allocation_department: {
-        Args: { _allocation_id: string }
-        Returns: string
-      }
       apply_leave: {
         Args: {
           _attachment?: string
           _end: string
           _reason: string
           _start: string
-          _type: Database["public"]["Enums"]["leave_type"]
+          _type: string
         }
         Returns: string
       }
-      can_view_all: { Args: { _user_id: string }; Returns: boolean }
-      can_view_allocation: {
-        Args: { _allocation_id: string }
-        Returns: boolean
-      }
-      can_view_avatar: { Args: { _name: string }; Returns: boolean }
-      can_view_course: { Args: { _course: string }; Returns: boolean }
-      can_view_department: { Args: { _dept: string }; Returns: boolean }
-      can_view_profile: { Args: { _target: string }; Returns: boolean }
       cancel_leave: { Args: { _id: string }; Returns: undefined }
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
+      current_user_department: { Args: never; Returns: string }
+      current_user_role: { Args: never; Returns: string }
       init_leave_balances: { Args: { _year: number }; Returns: number }
-      is_approved: { Args: { _user_id: string }; Returns: boolean }
-      is_hod_of: { Args: { _dept: string; _user_id: string }; Returns: boolean }
+      is_admin: { Args: never; Returns: boolean }
+      is_hod: { Args: never; Returns: boolean }
+      is_principal: { Args: never; Returns: boolean }
       review_leave: {
-        Args: {
-          _comment?: string
-          _decision: Database["public"]["Enums"]["leave_status"]
-          _id: string
-        }
+        Args: { _comment?: string; _decision: string; _id: string }
         Returns: undefined
       }
-      submit_self_assessment: {
-        Args: { _id: string; _text: string }
-        Returns: undefined
-      }
-      user_department: { Args: { _user_id: string }; Returns: string }
     }
     Enums: {
-      app_role: "admin" | "hod" | "faculty" | "principal"
-      appraisal_status: "draft" | "submitted" | "reviewed"
-      faculty_status: "active" | "on_leave" | "inactive"
-      leave_status: "pending" | "approved" | "rejected" | "cancelled"
-      leave_type: "casual" | "sick" | "earned" | "duty"
+      [_ in never]: never
     }
     CompositeTypes: {
       [_ in never]: never
@@ -702,12 +681,6 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {
-      app_role: ["admin", "hod", "faculty", "principal"],
-      appraisal_status: ["draft", "submitted", "reviewed"],
-      faculty_status: ["active", "on_leave", "inactive"],
-      leave_status: ["pending", "approved", "rejected", "cancelled"],
-      leave_type: ["casual", "sick", "earned", "duty"],
-    },
+    Enums: {},
   },
 } as const
