@@ -10,7 +10,12 @@ export const departmentsQuery = queryOptions({
   queryFn: async () => {
     const { data, error } = await db.from("departments").select("*").order("name");
     if (error) throw error;
-    return (data ?? []).map((d: any) => ({ ...d, hod_id: null, hod: null }));
+    const { data: heads, error: headError } = await db.from("profiles").select("id,full_name,department_id").eq("role", "hod");
+    if (headError) throw headError;
+    return (data ?? []).map((d: any) => {
+      const head = (heads ?? []).find((h: any) => h.department_id === d.id);
+      return { ...d, hod_id: head?.id ?? null, hod: head ? { ...head, avatar_url: null } : null };
+    });
   },
 });
 
