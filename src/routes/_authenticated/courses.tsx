@@ -181,7 +181,6 @@ function CoursesPage() {
                     <TableHead>Course</TableHead>
                     <TableHead className="hidden md:table-cell">Department</TableHead>
                     <TableHead className="hidden sm:table-cell">Sem</TableHead>
-                    <TableHead className="hidden sm:table-cell">Credits</TableHead>
                     <TableHead>Credits</TableHead>
                     <TableHead className="w-24 pr-5" />
                   </TableRow>
@@ -196,7 +195,6 @@ function CoursesPage() {
                       </TableCell>
                       <TableCell className="hidden md:table-cell">{c.department?.code ?? "—"}</TableCell>
                       <TableCell className="hidden sm:table-cell tabular">{c.semester}</TableCell>
-                      <TableCell className="hidden sm:table-cell tabular">{c.credits}</TableCell>
                       <TableCell className="tabular">{c.credits}</TableCell>
                       <TableCell className="pr-5">
                         {canManage(c.department_id) ? (
