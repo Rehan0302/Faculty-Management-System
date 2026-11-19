@@ -216,7 +216,7 @@ function Balances({ editable }: { editable: boolean }) {
   const update = async (id: string, value: string) => {
     const allotted = Number(value);
     if (!Number.isFinite(allotted) || allotted < 0) return;
-    const { error } = await supabase.from("leave_balances").update({ allotted }).eq("id", id);
+    const { error } = await (supabase as any).from("leave_balances").update({ allotted_days: allotted }).eq("id", id);
     if (error) toast.error(error.message);
     else {
       toast.success("Allotment updated");
