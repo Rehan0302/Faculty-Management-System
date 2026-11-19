@@ -3,7 +3,18 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import type { AppRole } from "./constants";
 
-export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
+export type Profile = Database["public"]["Tables"]["profiles"]["Row"] & {
+  /** UI compatibility fields populated from the related faculty employment record. */
+  approved?: boolean;
+  status?: "active" | "inactive" | "pending";
+  designation?: string | null;
+  specialization?: string | null;
+  qualification?: string | null;
+  joining_date?: string | null;
+  date_of_joining?: string | null;
+  bio?: string | null;
+  avatar_url?: string | null;
+};
 
 export type Me = {
   id: string;
