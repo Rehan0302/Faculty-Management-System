@@ -69,7 +69,7 @@ function CoursesPage() {
   );
 
   const del = async (table: "courses" | "course_allocations", id: string) => {
-    const { error } = await supabase.from(table).delete().eq("id", id);
+    const { error } = await (supabase as any).from(table === "course_allocations" ? "workload_assignments" : table).delete().eq("id", id);
     if (error) return void toast.error(error.message);
     toast.success("Removed");
     qc.invalidateQueries({ queryKey: [table === "courses" ? "courses" : "allocations"] });
@@ -282,17 +282,17 @@ function CourseDialog({ course, onClose }: { course: Course | null; onClose: () 
   const save = useMutation({
     mutationFn: async (f: FormData) => {
       const row = {
-        code: String(f.get("code")).trim().toUpperCase(),
-        name: String(f.get("name")).trim(),
+        course_code: String(f.get("code")).trim().toUpperCase(),
+        course_name: String(f.get("name")).trim(),
         department_id: dept || null,
         credits: Number(f.get("credits")),
         semester: Number(f.get("semester")),
-        hours_per_week: Number(f.get("hours")),
-        course_type: type,
+        academic_year: currentAcademicYear(),
+        is_active: true,
       };
       const { error } = course
-        ? await supabase.from("courses").update(row).eq("id", course.id)
-        : await supabase.from("courses").insert(row);
+        ? await (supabase as any).from("courses").update(row).eq("id", course.id)
+        : await (supabase as any).from("courses").insert(row);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -348,12 +348,12 @@ function AllocateDialog({ year, onClose }: { year: string; onClose: () => void }
   const save = useMutation({
     mutationFn: async (f: FormData) => {
       if (!courseId || !facultyId) throw new Error("Choose a course and a faculty member");
-      const { error } = await supabase.from("course_allocations").insert({
+      const { error } = await (supabase as any).from("workload_assignments").insert({
         course_id: courseId,
-        faculty_id: facultyId,
+        faculty_profile_id: facultyId,
         academic_year: String(f.get("year")).trim(),
-        section: String(f.get("section")).trim().toUpperCase() || "A",
-        hours_per_week: Number(f.get("hours")),
+        assignment_type: String(f.get("section")).trim().toUpperCase() || "A",
+        weekly_hours: Number(f.get("hours")),
       });
       if (error) throw error.code === "23505" ? new Error("This allocation already exists") : error;
     },
