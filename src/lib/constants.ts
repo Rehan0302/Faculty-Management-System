@@ -14,7 +14,7 @@ export const ROLE_LABEL: Record<AppRole, string> = {
   faculty: "Faculty",
 };
 
-export const LEAVE_TYPES: LeaveType[] = ["casual", "sick", "earned", "duty"];
+export const LEAVE_TYPES: LeaveType[] = ["casual", "sick", "earned"];
 export const LEAVE_LABEL: Record<LeaveType, string> = {
   casual: "Casual",
   sick: "Sick",
