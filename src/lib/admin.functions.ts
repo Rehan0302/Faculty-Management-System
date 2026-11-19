@@ -58,11 +58,8 @@ export const deleteFacultyAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { id: string }) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
-    const { data: isAdmin, error: roleErr } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (roleErr || !isAdmin) throw new Error("Only administrators can manage accounts");
+    const { data: adminProfile, error: roleErr } = await context.supabase.from("profiles").select("role").eq("id", context.userId).single();
+    if (roleErr || adminProfile?.role !== "admin") throw new Error("Only administrators can manage accounts");
     if (data.id === context.userId) throw new Error("You cannot delete your own account");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.auth.admin.deleteUser(data.id);
