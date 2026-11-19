@@ -32,6 +32,8 @@ export const facultyQuery = queryOptions({
       return {
         ...p,
         ...emp,
+        id: p.id,
+        employment_record_id: emp.id ?? null,
         employment: undefined,
         employee_code: emp.employee_code ?? null,
         designation: emp.designation ?? null,
@@ -174,6 +176,8 @@ export const profileQuery = (id: string) =>
       return {
         ...data,
         ...emp,
+        id: data.id,
+        employment_record_id: emp.id ?? null,
         employment: undefined,
         employee_code: emp.employee_code ?? null,
         designation: emp.designation ?? null,
