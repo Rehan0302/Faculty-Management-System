@@ -12,22 +12,48 @@ export type Me = {
   roles: AppRole[];
 };
 
-/** Roles always come from the database (user_roles), never from client metadata. */
+/**
+ * The connected Supabase schema stores a single role and account activation
+ * flag directly on profiles (role, is_active), rather than using user_roles
+ * and approved columns. Normalize these fields for the existing UI.
+ */
 export const meQuery = queryOptions({
   queryKey: ["me"],
   queryFn: async (): Promise<Me | null> => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) return null;
+
     const uid = data.user.id;
-    const [profileRes, rolesRes] = await Promise.all([
-      supabase.from("profiles").select("*").eq("id", uid).maybeSingle(),
-      supabase.from("user_roles").select("role").eq("user_id", uid),
-    ]);
+    const { data: profileData, error: profileError } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", uid)
+      .maybeSingle();
+
+    if (profileError) throw profileError;
+    if (!profileData) {
+      return { id: uid, email: data.user.email ?? "", profile: null, roles: [] };
+    }
+
+    // Actual external schema: profiles.role and profiles.is_active.
+    const actual = profileData as unknown as { role?: string; is_active?: boolean };
+    const role = actual.role;
+    const roles: AppRole[] =
+      role && ["admin", "principal", "hod", "faculty"].includes(role)
+        ? [role as AppRole]
+        : [];
+
+    // Keep the existing component contract while mapping is_active to approved.
+    const profile = {
+      ...profileData,
+      approved: actual.is_active === true,
+    } as Profile;
+
     return {
       id: uid,
-      email: data.user.email ?? "",
-      profile: profileRes.data ?? null,
-      roles: (rolesRes.data ?? []).map((r) => r.role),
+      email: data.user.email ?? profileData.email ?? "",
+      profile,
+      roles,
     };
   },
   staleTime: 60_000,
@@ -53,7 +79,7 @@ export function useMe() {
   };
 }
 
-/** "pending" = signed in but not yet approved by an administrator; the database enforces the same rule. */
+/** Signed in but inactive accounts are pending; activation is enforced by the database. */
 export function accessState(me: Pick<Me, "profile"> | null): "signed_out" | "pending" | "active" {
   if (!me) return "signed_out";
   return me.profile?.approved ? "active" : "pending";
