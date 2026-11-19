@@ -182,7 +182,7 @@ function CoursesPage() {
                     <TableHead className="hidden md:table-cell">Department</TableHead>
                     <TableHead className="hidden sm:table-cell">Sem</TableHead>
                     <TableHead className="hidden sm:table-cell">Credits</TableHead>
-                    <TableHead>Hrs/wk</TableHead>
+                    <TableHead>Credits</TableHead>
                     <TableHead className="w-24 pr-5" />
                   </TableRow>
                 </TableHeader>
@@ -192,12 +192,12 @@ function CoursesPage() {
                       <TableCell className="pl-5 font-mono text-xs font-semibold">{c.code}</TableCell>
                       <TableCell>
                         <p className="font-medium">{c.name}</p>
-                        <Badge variant={c.course_type === "Lab" ? "info" : "muted"} className="mt-1">{c.course_type}</Badge>
+                        <Badge variant="muted" className="mt-1">Course</Badge>
                       </TableCell>
                       <TableCell className="hidden md:table-cell">{c.department?.code ?? "—"}</TableCell>
                       <TableCell className="hidden sm:table-cell tabular">{c.semester}</TableCell>
                       <TableCell className="hidden sm:table-cell tabular">{c.credits}</TableCell>
-                      <TableCell className="tabular">{c.hours_per_week}</TableCell>
+                      <TableCell className="tabular">{c.credits}</TableCell>
                       <TableCell className="pr-5">
                         {canManage(c.department_id) ? (
                           <div className="flex justify-end gap-1">
@@ -278,7 +278,7 @@ function CourseDialog({ course, onClose }: { course: Course | null; onClose: () 
   const { isAdmin, departmentId } = useMe();
   const { data: departments = [] } = useQuery(departmentsQuery);
   const [dept, setDept] = useState(course?.department_id ?? (isAdmin ? departments[0]?.id ?? "" : departmentId ?? ""));
-  const [type, setType] = useState(course?.course_type ?? "Theory");
+  
   const save = useMutation({
     mutationFn: async (f: FormData) => {
       const row = {
@@ -309,13 +309,7 @@ function CourseDialog({ course, onClose }: { course: Course | null; onClose: () 
         <DialogHeader><DialogTitle>{course ? "Edit course" : "New course"}</DialogTitle></DialogHeader>
         <form className="grid grid-cols-2 gap-4" onSubmit={(e) => { e.preventDefault(); save.mutate(new FormData(e.currentTarget)); }}>
           <div className="space-y-2"><Label htmlFor="code">Code</Label><Input id="code" name="code" defaultValue={course?.code} required maxLength={20} /></div>
-          <div className="space-y-2">
-            <Label>Type</Label>
-            <Select value={type} onValueChange={setType}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>{["Theory", "Lab", "Tutorial", "Project"].map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
-            </Select>
-          </div>
+ 
           <div className="col-span-2 space-y-2"><Label htmlFor="name">Name</Label><Input id="name" name="name" defaultValue={course?.name} required maxLength={150} /></div>
           <div className="col-span-2 space-y-2">
             <Label>Department</Label>
@@ -326,7 +320,7 @@ function CourseDialog({ course, onClose }: { course: Course | null; onClose: () 
           </div>
           <div className="space-y-2"><Label htmlFor="semester">Semester</Label><Input id="semester" name="semester" type="number" min={1} max={10} defaultValue={course?.semester ?? 1} required /></div>
           <div className="space-y-2"><Label htmlFor="credits">Credits</Label><Input id="credits" name="credits" type="number" min={0} max={10} defaultValue={course?.credits ?? 3} required /></div>
-          <div className="space-y-2"><Label htmlFor="hours">Hours / week</Label><Input id="hours" name="hours" type="number" min={0} max={40} defaultValue={course?.hours_per_week ?? 3} required /></div>
+ 
           <DialogFooter className="col-span-2">
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
             <Button type="submit" disabled={save.isPending}>{save.isPending ? <Loader2 className="animate-spin" /> : null} Save</Button>
