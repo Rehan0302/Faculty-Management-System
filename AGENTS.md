@@ -32,3 +32,5 @@ use the editor.
 ## Access rules
 
 - Staff read access is scoped through the `can_view_*` database helpers (profile, department, course, allocation, avatar); never add `using (true)` read rules, because any new signup would see everyone's data.
+- Account approval lives in `profiles.approved`; `has_role`, `user_department` and the `can_view_*` helpers return nothing for unapproved callers, so permissions follow approval automatically. Keep new access helpers gated the same way.
+- Database helper functions are executable by signed-in users only (never `anon`); re-apply that grant when adding a security-definer function.
