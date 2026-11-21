@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { GraduationCap, Loader2, MailCheck, ShieldCheck } from "lucide-react";
+import { GraduationCap, Loader2, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { OAuthButtons } from "@/components/app/oauth-buttons";
 
 type AuthSearch = { redirect?: string | undefined };
 
@@ -36,9 +35,8 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const search = Route.useSearch();
   const router = useRouter();
-  const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [loading, setLoading] = useState(false);
-  const [sentTo, setSentTo] = useState<string | null>(null);
 
   const finish = () => {
     const stored = sessionStorage.getItem("fh-redirect");
@@ -82,23 +80,17 @@ function AuthPage() {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: `${window.location.origin}/auth`, data: { full_name } },
+      options: { data: { full_name } },
     });
+    if (!error && !data.session) {
+      // Email confirmation is off, so sign in straight away if signUp returned no session.
+      const res = await supabase.auth.signInWithPassword({ email, password });
+      setLoading(false);
+      if (res.error) toast.error(res.error.message);
+      return;
+    }
     setLoading(false);
     if (error) { toast.error(error.message); return; }
-    if (!data.session) setSentTo(email);
-  };
-
-  const onForgot = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const email = String(new FormData(e.currentTarget).get("email")).trim();
-    setLoading(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    setLoading(false);
-    if (error) { toast.error(error.message); return; }
-    setSentTo(email);
   };
 
   return (
@@ -131,36 +123,6 @@ function AuthPage() {
             <span className="font-display text-lg font-semibold">FacultyHub</span>
           </Link>
 
-          {sentTo ? (
-            <div className="surface-card p-8 text-center">
-              <MailCheck className="mx-auto h-10 w-10 text-primary" />
-              <h1 className="mt-4 text-2xl font-semibold">Check your email</h1>
-              <p className="mt-2 text-sm text-muted-foreground">
-                We sent a link to <span className="font-semibold text-foreground">{sentTo}</span>.
-                {mode === "signup" ? " Confirm your address to finish creating your account." : " Use it to set a new password."}
-              </p>
-              <Button variant="outline" className="mt-6" onClick={() => { setSentTo(null); setMode("signin"); }}>
-                Back to sign in
-              </Button>
-            </div>
-          ) : mode === "forgot" ? (
-            <div>
-              <h1 className="text-3xl font-semibold">Reset password</h1>
-              <p className="mt-2 text-sm text-muted-foreground">We'll email you a secure link to choose a new password.</p>
-              <form onSubmit={onForgot} className="mt-8 space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="f-email">Email</Label>
-                  <Input id="f-email" name="email" type="email" required autoComplete="email" className="h-11" />
-                </div>
-                <Button type="submit" className="h-11 w-full" disabled={loading}>
-                  {loading ? <Loader2 className="animate-spin" /> : null} Send reset link
-                </Button>
-                <button type="button" className="w-full text-sm text-primary hover:underline" onClick={() => setMode("signin")}>
-                  Back to sign in
-                </button>
-              </form>
-            </div>
-          ) : (
             <div>
               <h1 className="text-3xl font-semibold">{mode === "signin" ? "Welcome back" : "Create your account"}</h1>
               <p className="mt-2 text-sm text-muted-foreground">
@@ -178,16 +140,11 @@ function AuthPage() {
                       <Input id="email" name="email" type="email" required autoComplete="email" className="h-11" />
                     </div>
                     <div className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <Label htmlFor="password">Password</Label>
-                        <button type="button" className="text-xs font-medium text-primary hover:underline" onClick={() => setMode("forgot")}>
-                          Forgot password?
-                        </button>
-                      </div>
+                      <Label htmlFor="password">Password</Label>
                       <Input id="password" name="password" type="password" required autoComplete="current-password" className="h-11" />
                     </div>
                     <Button type="submit" className="h-11 w-full" disabled={loading}>
-                      {loading ? <Loader2 className="animate-spin" /> : null} Sign in
+                      {loading ? <Loader2 className="animate-spin" /> : null} Login
                     </Button>
                   </form>
                 </TabsContent>
@@ -212,12 +169,7 @@ function AuthPage() {
                   </form>
                 </TabsContent>
               </Tabs>
-              <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
-                <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
-              </div>
-              <OAuthButtons onSignedIn={finish} />
             </div>
-          )}
         </div>
       </main>
     </div>
