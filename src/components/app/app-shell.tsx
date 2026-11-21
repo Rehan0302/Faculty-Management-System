@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  BarChart3,
   Bell,
   BookOpen,
   Building2,
@@ -13,7 +12,6 @@ import {
   GraduationCap,
   LayoutDashboard,
   LogOut,
-  ScrollText,
   Settings,
   Star,
   Users,
@@ -59,8 +57,6 @@ type NavPath =
   | "/courses"
   | "/timetable"
   | "/appraisals"
-  | "/reports"
-  | "/audit"
   | "/settings";
 type NavItem = { to: NavPath; label: string; icon: LucideIcon; roles?: AppRole[] };
 
@@ -95,10 +91,8 @@ const NAV: { group: string; items: NavItem[] }[] = [
     ],
   },
   {
-    group: "Administration",
+    group: "Account",
     items: [
-      { to: "/reports", label: "Reports", icon: BarChart3, roles: ["admin", "principal", "hod"] },
-      { to: "/audit", label: "Audit log", icon: ScrollText, roles: ["admin", "principal"] },
       { to: "/settings", label: "Settings", icon: Settings },
     ],
   },

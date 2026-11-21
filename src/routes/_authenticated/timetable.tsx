@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/lib/auth";
 import { allocationsQuery, departmentsQuery, slotsQuery, type SlotRow } from "@/lib/queries";
 import { DAYS, currentAcademicYear, errorMessage } from "@/lib/constants";
-import { durationMinutes, timeLabel } from "@/lib/reports";
+import { durationMinutes, timeLabel } from "@/lib/schedule";
 import { downloadCSV } from "@/lib/csv";
 import { EmptyState, LoadingRows, PageHeader } from "@/components/app/page";
 import { Badge } from "@/components/ui/badge";

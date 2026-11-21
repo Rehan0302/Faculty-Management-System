@@ -272,7 +272,6 @@ function AppraisalDialog({ appraisal, onClose }: { appraisal: AppraisalRow | nul
         teaching_score: teaching,
         research_score: research,
         service_score: service,
-        overall_score: overallScore(teaching, research, service),
         remarks,
         status,
         reviewer_id: status === "reviewed" ? me?.id ?? null : appraisal?.reviewer_id ?? null,

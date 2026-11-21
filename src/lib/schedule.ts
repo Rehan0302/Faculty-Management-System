@@ -1,4 +1,4 @@
-/** Pure helpers for reports, timetable and audit screens (kept separate so they can be tested). */
+/** Pure helpers for the timetable and summary screens (kept separate so they can be tested). */
 
 export function timeLabel(t: string | null | undefined): string {
   return (t ?? "").slice(0, 5);
@@ -11,13 +11,6 @@ export function durationMinutes(start: string, end: string): number {
     return Number(h) * 60 + Number(mm);
   };
   return Math.max(0, m(end) - m(start));
-}
-
-/** Fields whose value differs between the before/after snapshots of an audited UPDATE. */
-export function changedFields(before: Record<string, unknown> | null | undefined, after: Record<string, unknown> | null | undefined): string[] {
-  if (!before || !after) return [];
-  const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
-  return [...keys].filter((k) => k !== "updated_at" && JSON.stringify(before[k]) !== JSON.stringify(after[k])).sort();
 }
 
 /** Group rows by a key and reduce each group, preserving first-seen order. */

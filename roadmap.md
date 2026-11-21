@@ -1,7 +1,6 @@
 # FacultyHub roadmap
 
-- [x] Database, roles, security rules, storage
-- [x] Sign-in, dashboard, faculty directory, departments, leave, approvals
-- [ ] Courses & workload, timetable, appraisals, reports, audit log, settings, faculty profile page
-- [ ] End-to-end check of sign-in and leave approval
-- [ ] Compare against the user's Faculty_Management_System document (waiting for the user to re-attach it)
+- [x] Database, roles, security rules, storage, admin approval for new sign-ups
+- [x] Dashboard, faculty, departments, leave, approvals, courses & workload, timetable, appraisals, notifications, profile, settings
+- [x] Reports and Audit log pages removed at the user's request (database tables kept)
+- [ ] Signed-in checks as HOD and Principal, and the full leave approve/reject flow

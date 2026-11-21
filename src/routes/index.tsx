@@ -1,12 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
-  BarChart3,
+  Bell,
   BookOpen,
   CalendarCheck,
   CalendarClock,
   GraduationCap,
-  ScrollText,
   ShieldCheck,
   Star,
   Users,
@@ -20,7 +19,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "FacultyHub brings faculty profiles, leave approvals, workload, timetables, appraisals and reports together with secure role-based access.",
+          "FacultyHub brings faculty profiles, leave approvals, workload, timetables and appraisals together with secure role-based access.",
       },
       { property: "og:title", content: "FacultyHub — Faculty Management System" },
       {
@@ -40,7 +39,7 @@ const MODULES = [
   { icon: BookOpen, title: "Workload allocation", text: "Assign courses and sections and see teaching hours per person." },
   { icon: CalendarClock, title: "Timetable", text: "Weekly schedules with automatic clash checks for faculty and rooms." },
   { icon: Star, title: "Appraisals", text: "Weighted teaching, research and service scores with self-assessment." },
-  { icon: BarChart3, title: "Reports & export", text: "Download faculty, leave, workload and appraisal reports as CSV." },
+  { icon: Bell, title: "Notifications", text: "Instant alerts for leave decisions, new allocations and appraisal reviews." },
 ];
 
 const ROLES = [
@@ -164,7 +163,7 @@ function Landing() {
               Roles are stored separately and checked by the database on every request — never taken from the browser.
             </p>
             <div className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
-              <ScrollText className="h-4 w-4 text-primary" /> Every change is written to the audit log.
+              <ShieldCheck className="h-4 w-4 text-primary" /> Every request is checked against your role.
             </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">

@@ -50,3 +50,24 @@ describe("account approval", () => {
     expect(accessState({ profile: null })).toBe("pending");
   });
 });
+
+import { durationMinutes, average } from "./schedule";
+import { scoreBand } from "./leave";
+
+describe("timetable and appraisal rules", () => {
+  it("measures a class length in minutes and rejects an end before the start", () => {
+    expect(durationMinutes("09:00", "10:30")).toBe(90);
+    expect(durationMinutes("11:00:00", "10:00:00")).toBe(0);
+  });
+  it("weights appraisal scores 50/30/20", () => {
+    expect(overallScore(80, 70, 90)).toBe(79);
+  });
+  it("bands an overall score of 85 as Outstanding and 49 as Needs improvement", () => {
+    expect(scoreBand(85).label).toBe("Outstanding");
+    expect(scoreBand(49).label).toBe("Needs improvement");
+  });
+  it("averages scores to one decimal and returns null for none", () => {
+    expect(average([70, 80, 85])).toBe(78.3);
+    expect(average([])).toBeNull();
+  });
+});
